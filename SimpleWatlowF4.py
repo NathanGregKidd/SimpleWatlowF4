@@ -29,7 +29,6 @@ class SimpleWatlowF4():
         )
         
         self.ensure_connection()
-        atexit.register(self.cleanup)
         print("WATLOW INIT")
 
     def close_connection(self):
@@ -78,7 +77,7 @@ class SimpleWatlowF4():
         '''
         self.ensure_connection()
         setpoint_data = int(10 * round(setpoint, 1)) & 0xFFFF
-        print("argument=",setpoint,"setpoint_data=", hex(setpoint_data))
+        # print("argument=",setpoint,"setpoint_data=", hex(setpoint_data))
         rr = self.client.write_registers(300, [setpoint_data])
         # print(rr.bits)
         # print(rr)
@@ -86,9 +85,9 @@ class SimpleWatlowF4():
     
     def __enter__(self):
         return self
+    
     def __exit__(self, type, value, traceback):
         self.close_connection()
-        del self
 
 
 
@@ -100,10 +99,12 @@ if __name__ == "__main__":
         com_port = "COM8"
 
         while True:
+            print()
             sp = random.randint(10, 20)
             with SimpleWatlowF4(com_port) as watlow:
                 watlow.set_setpoint(sp)
                 res = watlow.get_setpoint()
+            
 
             print("setpoint:", sp, ", read setpoint:", res)
             time.sleep(3)
